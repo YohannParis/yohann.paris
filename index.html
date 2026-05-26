@@ -20,14 +20,14 @@
     <meta name="google-site-verification" content="P63R7BO8_3FMbcc_4woHGE1U10ggvtm7mxLUe3Oxt5Y">
     <style>
         :root {
-            --bg: #ffffff;
-            --card: #f7f7f7;
-            --card-strong: #fcfcfc;
-            --ink: #000000;
-            --muted: #444444;
-            --line: #d3d3d3;
-            --accent: #0000EE;
-            --shadow: 0 12px 28px rgba(0, 0, 0, 0.08);
+            --bg: #fbfaf7;
+            --ink: #46423b;
+            --muted: #7a746a;
+            --accent: #557700;
+            --accent-strong: #8fce00;
+            --accent-soft: #e9ff9a;
+            --line: rgba(36, 33, 29, 0.14);
+            --measure: 760px;
         }
 
         *,
@@ -46,253 +46,166 @@
             min-height: 100%;
         }
 
+        html:before {
+            content: "";
+            position: fixed;
+            inset: -1.5rem;
+            z-index: -1;
+            background:
+                linear-gradient(rgba(251, 250, 247, 0.86), rgba(251, 250, 247, 0.96)),
+                repeating-linear-gradient(110deg, rgba(143, 206, 0, 0.13) 0 1px, transparent 1px 22px),
+                repeating-linear-gradient(22deg, rgba(15, 122, 116, 0.07) 0 1px, transparent 1px 34px);
+            filter: blur(1.5px);
+            pointer-events: none;
+        }
+
         body {
             color: var(--ink);
-            font-family: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif;
-            width: min(70rem, calc(100vw - 2.5rem));
+            font-family: ui-serif, serif;
+            width: min(var(--measure), calc(100vw - 2.25rem));
             margin: 0 auto;
-            padding: 4rem 0 1.5rem;
-
-            & > * + * {
-                margin-top: 1.8rem;
-            }
+            padding: 3rem 0 2rem;
+            letter-spacing: 0;
         }
 
         a {
+            color: var(--accent);
             text-decoration-color: currentColor;
             text-underline-offset: 0.18em;
         }
 
-        .eyebrow {
-            color: var(--accent);
-            font-family: sans-serif;
-            font-weight: 500;
-            letter-spacing: 0.1em;
+        a:hover {
+            text-decoration-thickness: 0.12em;
         }
 
-        h1,
-        h2,
-        h3,
         p {
             margin-top: 0;
         }
 
-        h1 {
-            max-width: 14ch;
-            margin-bottom: 1rem;
-            font-size: clamp(2.3rem, 7vw, 4rem);
-            line-height: 0.94;
-            letter-spacing: -0.04em;
+        main {
+            min-height: calc(100vh - 5rem);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
         }
 
-        h1 + p {
-            max-width: 38rem;
-            margin-bottom: 1.2rem;
-            font-size: clamp(1.1rem, 2vw, 1.45rem);
-            line-height: 1.45;
-            color: var(--ink);
+        .portrait {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 2.8rem;
         }
 
-        header ul {
-            list-style: none;
-            padding: 0;
-            margin: 2rem 0 0;
-            font-family: "Avenir Next", "Helvetica Neue", sans-serif;
-            font-size: 1rem;
-
-            li + li {
-                margin-top: 0.6rem;
-            }
+        .portrait img {
+            width: clamp(10rem, 30vw, 13.9rem);
+            height: clamp(10rem, 30vw, 13.9rem);
+            aspect-ratio: 1;
+            display: block;
+            object-fit: cover;
+            border: 0.45rem solid var(--accent-strong);
+            border-radius: 38% 62% 47% 53% / 59% 36% 64% 41%;
+            background: var(--accent-soft);
         }
 
-        h2 {
-            margin-bottom: 0.9rem;
-            font-size: 1.4rem;
-            letter-spacing: -0.03em;
+        .intro {
+            font-size: clamp(1rem, 3.5vw, 1.33rem);
+            line-height: 1.48;
         }
 
-        h2 + p,
-        header p:last-of-type {
-            max-width: 46rem;
-            margin-bottom: 1.4rem;
-            color: var(--muted);
-            line-height: 1.6;
+        .intro p {
+            margin-bottom: 1.05em;
         }
 
-        section > ul,
-        section > main:has(article) {
-            display: grid;
-            gap: 1rem;
-
-            h3 {
-                margin-bottom: 0.6rem;
-                font-size: 1.1rem;
-            }
+        .contact {
+            margin-top: 1.6rem;
+            padding-top: 1.1rem;
+            border-top: 1px solid var(--line);
+            font-size: 0.98rem;
+            line-height: 1.7;
         }
 
-        section > ul li,
-        section > main article {
-            padding: 1.2rem;
-            border: 1px solid var(--line);
-            border-radius: 1.1rem;
-            background: var(--card-strong);
-        }
-
-        section > ul {
+        .contact ul {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.35rem 1rem;
             list-style: none;
             padding: 0;
             margin: 0;
-            grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
-        }
-
-        section > main:has(article) {
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-
-            li+li {
-                margin-top: 0.8rem;
-            }
         }
 
         footer {
-            margin-top: 7.5rem;
+            margin-top: 2.5rem;
             text-align: center;
-            font-size: .8rem;
+            font-size: 0.78rem;
             font-style: italic;
             color: var(--muted);
         }
 
         @media (max-width: 760px) {
             body {
-                width: min(100vw - 3rem, 70rem);
-                padding-top: 3rem;
+                width: min(100vw - 2rem, var(--measure));
+                padding-top: 2rem;
             }
 
-            section > ul,
-            section > main:has(article) {
-                margin: 0 -.7rem;
-                grid-template-columns: 1fr;
+            main {
+                min-height: auto;
             }
 
-            section article ul {
-                padding-left: 1.3rem;
+            .portrait {
+                justify-content: flex-start;
+                margin-bottom: 2.1rem;
             }
         }
     </style>
 </head>
 <body>
-<header itemscope itemtype="https://schema.org/Person">
+<main itemscope itemtype="https://schema.org/Person">
     <meta itemprop="url" content="https://yohann.paris/">
-    <p class="eyebrow">Yohann Paris</p>
-    <h1 itemprop="name">Senior web developer from the French&nbsp;Alps.</h1>
-    <p>
-        I build web applications, data visualisations, and software for people who need clear, useful&nbsp;tools.
-    </p>
-    <p>
-        Over the past 20+ years, I have worked across Canada, the United States, Switzerland, and France on a mix of
-        platforms, products, and interactive experiences. I like projects that combine solid engineering, thoughtful
-        interfaces, and close collaboration with the people using them. Native French speaker, I'm also fluent in&nbsp;English.
-    </p>
-    <ul>
-        <li>
-            <a itemprop="email" href="mailto:hi@yohann.paris">hi@yohann.paris</a>
-        </li>
-        <li>
-            <a href="https://github.com/yohannParis" referrerpolicy="no-referrer"> github.com/yohannparis</a>
-        </li>
-        <li>
-            <a href="https://www.linkedin.com/in/yohannparis/"
-               referrerpolicy="no-referrer">linkedin.com/in/yohannparis</a>
-        </li>
-    </ul>
-</header>
-<section>
-    <h2>Selected Work</h2>
-    <p>
-        A few projects that show the range of the work: product development, data storytelling, and long-running
-        platforms.
-    </p>
-    <main>
-        <article>
-            <h3>Terarium</h3>
-            <p>
-                A large open-source platform where I worked across backend services, front-end applications, and
-                infrastructure.
-            </p>
-            <ul>
-                <li>Worked across APIs, UI components, data flows, and deployment.</li>
-                <li>Helped shape a product used by researchers and engineers across multiple institutions.</li>
-                <li>Contributed heavily to the <a href="https://github.com/DARPA-ASKEM">Open-source codebase</a> and to the day-to-day technical direction.</li>
-            </ul>
-        </article>
 
-        <article>
-            <h3>Atlantis</h3>
-            <p>
-                A platform for exploring and managing large collections of technical information.
-            </p>
-            <ul>
-                <li>Worked on ingestion, search, metadata, and the front-end experience.</li>
-                <li>Helped turn a messy information space into something more navigable and&nbsp;useful.</li>
-                <li>Built pieces across backend services, front-end code, and supporting&nbsp;tools.</li>
-            </ul>
-        </article>
+    <div class="portrait">
+        <img
+                itemprop="image"
+                src="https://github.com/yohannParis.png"
+                alt="Yohann Paris"
+                width="460"
+                height="460"
+                referrerpolicy="no-referrer"
+        >
+    </div>
 
-        <article>
-            <h3>Brookings Institution</h3>
-            <p>
-                Public-facing interactive work where the challenge was making complex ideas clear and engaging.
-            </p>
-            <ul>
-                <li>Created more than 30 interactive publications in JavaScript, D3, and&nbsp;Mapbox.</li>
-                <li>Took ownership of analytics infrastructure with BigQuery, Google Analytics, and Google Tag
-                    Manager.
-                </li>
-                <li>Work was featured by the New&nbsp;York Times, CNN, and the Washington&nbsp;Post.</li>
-            </ul>
-        </article>
+    <section class="intro" aria-label="Introduction">
+        <p>Bonjour !</p>
+        <p>
+            I’m <span itemprop="name">Yohann Paris</span>, a senior web developer from the French Alps, now based in&nbsp;Canada.
+        </p>
+        <p>
+            Over the past 20+ years I’ve built web applications, data visualisations, document repositories, and
+            search-heavy platforms for teams in Canada, the United States, Switzerland, and&nbsp;France.
+        </p>
+        <p>
+            My work sits between careful engineering and useful interfaces: backend services, front-end applications,
+            data flows, deployment, and the product decisions that make software easier to&nbsp;use.
+        </p>
+        <p>
+            Recently I’ve worked on <a href="https://github.com/DARPA-ASKEM" referrerpolicy="no-referrer">Terarium</a>,
+            helped shape research and information platforms like Atlantis, and built public-facing interactive work at
+            the Brookings Institution.
+        </p>
+        <p>
+            Native French speaker, fluent in English. Want to work together? Drop me a line at
+            <a itemprop="email" href="mailto:hi@yohann.paris">hi@yohann.paris</a>.
+        </p>
+    </section>
 
-        <article>
-            <h3>Earlier Foundations</h3>
-            <p>
-                Earlier in my career, I worked directly with clients on custom applications and learned a lot from
-                small teams and hands-on delivery.
-            </p>
-            <ul>
-                <li>Built a custom inventory system at The Metrick System that saved a client roughly $50,000 per&nbsp;year.</li>
-                <li>Worked on backend development and testing during internships in France and Switzerland.</li>
-                <li>Built the habits that still matter most to me: clear code, good structure, and respect for&nbsp;users.</li>
-            </ul>
-        </article>
-    </main>
-</section>
-<section>
-    <h2>What I Bring</h2>
-    <p>
-        I am at my best when a project needs both hands-on implementation and a broader view of how the
-        whole thing should fit together.
-    </p>
-    <ul>
-        <li>
-            <h3>Working with people</h3>
-            <p>Comfortable working with clients, researchers, stakeholders, and teammates from idea to
-                delivery.</p>
-        </li>
-        <li>
-            <h3>Front-end and interaction</h3>
-            <p>I care about interfaces, readability, and making complex ideas feel approachable.</p>
-        </li>
-        <li>
-            <h3>Full-stack development</h3>
-            <p>Comfortable moving between front-end, backend, databases, APIs, and deployment.</p>
-        </li>
-        <li>
-            <h3>Product thinking</h3>
-            <p>I like turning rough requirements into clear decisions and practical software.</p>
-        </li>
-    </ul>
-</section>
+    <nav class="contact" aria-label="Links">
+        <ul>
+            <li><a href="mailto:hi@yohann.paris">email</a></li>
+            <li><a href="https://github.com/yohannParis" referrerpolicy="no-referrer">github</a></li>
+            <li><a href="https://www.linkedin.com/in/yohannparis/" referrerpolicy="no-referrer">linkedin</a></li>
+        </ul>
+    </nav>
+</main>
 <footer>
-    Last updated: 22 April 2026
+    Last updated: 26 May 2026
 </footer>
 </body>
 </html>
