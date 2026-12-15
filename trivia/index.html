@@ -42,7 +42,7 @@
     height: 100dvh;
     display: flex;
     flex-direction: column;
-    padding-top: max(10px, env(safe-area-inset-top));
+    padding-top: calc(max(10px, env(safe-area-inset-top)) + 1rem);
   }
   header {
     display: flex;
@@ -109,14 +109,14 @@
   }
   .nav { display: flex; gap: 8px; margin-top: 10px; }
   .nav button {
-    flex: 1; min-height: 46px;
+    flex: 1; min-height: 62px;
     background: var(--paper-hi); color: var(--ink);
-    border: 1px solid var(--line); border-radius: 12px;
-    font-size: 15px; font-weight: 700; font-family: inherit;
+    border: 1px solid var(--line); border-radius: 14px;
+    font-size: 18px; font-weight: 700; font-family: inherit;
     box-shadow: 0 1px 0 rgba(122, 90, 46, 0.12);
   }
   .nav button.primary { background: var(--red); border-color: var(--red-deep); color: var(--cream); }
-  .players { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .players { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
   .pbtn {
     min-height: 58px;
     border-radius: 14px;
