@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d1117">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Holiday Trivia</title>
+<style>
+  :root {
+    --bg: #0d1117;
+    --card: #161c28;
+    --card-2: #1c2333;
+    --line: #2a3247;
+    --ink: #eef1f6;
+    --muted: #97a1b5;
+    --gold: #f2c14e;
+    --gold-ink: #201a08;
+    --green: #30d158;
+    --green-ink: #06220f;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; height: 100%; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+    touch-action: manipulation;
+    overscroll-behavior: none;
+  }
+  #app {
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    padding-top: max(10px, env(safe-area-inset-top));
+  }
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 4px 16px 8px;
+  }
+  .q-label { font-size: 15px; font-weight: 600; color: var(--muted); letter-spacing: .04em; text-transform: uppercase; }
+  .q-label strong { color: var(--ink); }
+  .icon-btn {
+    background: none; border: 1px solid var(--line); color: var(--muted);
+    border-radius: 999px; font-size: 12px; padding: 6px 10px; font-family: inherit;
+  }
+  .scores {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 6px;
+    padding: 0 12px 10px;
+  }
+  .chip {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    text-align: center;
+    padding: 6px 2px 5px;
+    min-width: 0;
+  }
+  .chip .s { font-size: 19px; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .chip .n {
+    font-size: 10px; color: var(--muted);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    padding: 0 3px; margin-top: 2px;
+  }
+  .chip.lead { border-color: var(--gold); }
+  .chip.lead .s { color: var(--gold); }
+  main { flex: 1; overflow-y: auto; padding: 0 14px; -webkit-overflow-scrolling: touch; }
+  .q-card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 18px 18px 16px;
+    margin-bottom: 12px;
+  }
+  .q-num {
+    display: inline-block;
+    background: var(--card-2);
+    border: 1px solid var(--line);
+    color: var(--gold);
+    font-weight: 700; font-size: 14px;
+    border-radius: 999px; padding: 4px 12px; margin-bottom: 12px;
+  }
+  .q-text { font-size: clamp(20px, 5.4vw, 24px); line-height: 1.35; font-weight: 600; }
+  .q-answer {
+    margin-top: 18px;
+    background: var(--gold);
+    color: var(--gold-ink);
+    border-radius: 14px;
+    padding: 12px 14px;
+  }
+  .q-answer .lbl { font-size: 11px; font-weight: 800; letter-spacing: .12em; opacity: .65; display: block; margin-bottom: 4px; }
+  .q-answer .a { font-size: clamp(17px, 4.6vw, 20px); font-weight: 700; line-height: 1.3; }
+  footer {
+    padding: 8px 12px max(14px, env(safe-area-inset-bottom));
+    background: linear-gradient(to top, var(--bg) 78%, transparent);
+  }
+  .nav { display: flex; gap: 8px; margin-bottom: 10px; }
+  .nav button {
+    flex: 1; min-height: 42px;
+    background: var(--card); color: var(--ink);
+    border: 1px solid var(--line); border-radius: 12px;
+    font-size: 15px; font-weight: 600; font-family: inherit;
+  }
+  .nav button.primary { background: var(--gold); border-color: var(--gold); color: var(--gold-ink); font-weight: 700; }
+  .players { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .pbtn {
+    position: relative;
+    min-height: 58px;
+    border-radius: 14px;
+    border: 1px solid var(--line);
+    background: var(--card-2);
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 14px; font-weight: 600;
+    padding: 8px 26px 8px 10px;
+    overflow: hidden;
+  }
+  .pbtn .nm { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pbtn .ck {
+    position: absolute; right: 9px; top: 50%;
+    width: 14px; height: 8px;
+    border-left: 3px solid var(--green-ink); border-bottom: 3px solid var(--green-ink);
+    transform: translateY(-70%) rotate(-45deg);
+    opacity: 0;
+  }
+  .pbtn.on { background: var(--green); border-color: var(--green); color: var(--green-ink); }
+  .pbtn.on .ck { opacity: 1; }
+  .hint { text-align: center; color: var(--muted); font-size: 12px; margin: 8px 0 0; }
+
+  /* setup + totals + final */
+  .panel { display: flex; flex-direction: column; height: 100%; }
+  .panel h1 { font-size: 28px; margin: 8px 0 2px; }
+  .panel .sub { color: var(--muted); font-size: 14px; margin-bottom: 18px; }
+  .name-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .name-grid input {
+    width: 100%; min-height: 52px;
+    background: var(--card); color: var(--ink);
+    border: 1px solid var(--line); border-radius: 12px;
+    font-size: 16px; font-family: inherit; font-weight: 600;
+    padding: 0 14px;
+  }
+  .big-btn {
+    width: 100%; min-height: 56px; margin-top: 18px;
+    background: var(--gold); color: var(--gold-ink);
+    border: none; border-radius: 14px;
+    font-size: 18px; font-weight: 800; font-family: inherit;
+  }
+  .ghost-btn {
+    width: 100%; min-height: 48px; margin-top: 10px;
+    background: none; color: var(--muted);
+    border: 1px solid var(--line); border-radius: 14px;
+    font-size: 15px; font-weight: 600; font-family: inherit;
+  }
+  .standings { display: flex; flex-direction: column; gap: 8px; margin: 14px 0; }
+  .row {
+    display: flex; align-items: center; gap: 12px;
+    background: var(--card); border: 1px solid var(--line);
+    border-radius: 12px; padding: 10px 14px;
+  }
+  .row .rk { width: 26px; color: var(--muted); font-weight: 700; font-size: 14px; }
+  .row .who { flex: 1; min-width: 0; font-weight: 600; font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .row .bar { height: 8px; border-radius: 4px; background: var(--card-2); flex: 2; overflow: hidden; }
+  .row .bar i { display: block; height: 100%; background: var(--gold); border-radius: 4px; }
+  .row .pts { font-weight: 800; font-size: 18px; font-variant-numeric: tabular-nums; min-width: 30px; text-align: right; }
+  .row.lead { border-color: var(--gold); }
+  .row.lead .pts { color: var(--gold); }
+  .banner {
+    background: var(--gold); color: var(--gold-ink);
+    border-radius: 16px; padding: 16px;
+    font-size: 22px; font-weight: 800; text-align: center;
+    margin: 10px 0 4px;
+  }
+  .banner small { display: block; font-size: 13px; font-weight: 700; opacity: .7; letter-spacing: .1em; margin-bottom: 4px; }
+  .tie-note { text-align: center; color: var(--muted); font-size: 13px; margin-top: 6px; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+"use strict";
+const DATA = {"main":[{"n":1,"q":"Which carol is about demanding a British dessert with increasing hostility?","a":"We Wish You a Merry Christmas"},{"n":2,"q":"What does \"HTTP\" stand for?","a":"HyperText Transfer Protocol"},{"n":3,"q":"Which country won the 2026 World Cup, co-hosted by Canada?","a":"Spain (1-0 over Argentina, after extra time)"},{"n":4,"q":"In Die Hard, what's the name of the dapper villain?","a":"Hans Gruber"},{"n":5,"q":"BlackBerry was born in which Ontario city?","a":"Waterloo"},{"n":6,"q":"What's the spinning top played with at Hanukkah?","a":"A dreidel"},{"n":7,"q":"Which Canadian astronaut flew around the Moon on Artemis II this spring?","a":"Jeremy Hansen"},{"n":8,"q":"Which Canadian actor played the Grinch in the 2000 movie?","a":"Jim Carrey"},{"n":9,"q":"What's the capital of Nigeria?","a":"Abuja (not Lagos)"},{"n":10,"q":"What's at latitude 0°, longitude 0°?","a":"Null Island (accept Gulf of Guinea, the ocean, or a weather buoy)"},{"n":11,"q":"What is Santa's postal code in Canada?","a":"H0H 0H0"},{"n":12,"q":"What year did the first iPhone come out?","a":"2007"},{"n":13,"q":"Diwali is the festival of what?","a":"Lights"},{"n":14,"q":"Which Canadian city sends Boston a Christmas tree every year as thanks?","a":"Halifax"},{"n":15,"q":"Which comedian officiated Taylor Swift and Travis Kelce's wedding this year?","a":"Adam Sandler"},{"n":16,"q":"Which Ottawa winter festival is famous for skating on the Rideau Canal?","a":"Winterlude"},{"n":17,"q":"Which University of Toronto professor, the \"godfather of AI\", won the 2024 Nobel Prize in Physics?","a":"Geoffrey Hinton"},{"n":18,"q":"Which fast-food chain is a Christmas tradition in Japan?","a":"KFC"},{"n":19,"q":"Which fruit wears its seeds on the outside?","a":"Strawberry"},{"n":20,"q":"The Lunar New Year in February 2027 is the year of which animal?","a":"The goat (accept sheep or ram)"},{"n":21,"q":"Before a VR headset made the name famous, what was Uncharted Software called?","a":"Oculus Info"},{"n":22,"q":"Which holiday movie does the current US president make a cameo in?","a":"Home Alone 2"},{"n":23,"q":"Which Canadian city has hosted a Santa Claus Parade since 1905?","a":"Toronto"},{"n":24,"q":"One of the inventors of the transformer, the technology behind LLMs like ChatGPT, co-founded which Toronto AI company?","a":"Cohere"},{"n":25,"q":"What year did Mariah Carey release *All I Want for Christmas Is You*?","a":"1994"}],"tiebreakers":[{"n":1,"q":"What is the term for the study of flags?","a":"Vexillology"},{"n":2,"q":"Which country spans the most time zones?","a":"France (12)"},{"n":3,"q":"What did Anthropic's unreleased \"Model 4\" call the made-up language it used to hide its reasoning from graders?","a":"Gaberil"},{"n":4,"q":"How many bones are in the adult human body?","a":"206"},{"n":5,"q":"How tall is the CN Tower, in metres? (closest wins)","a":"553"}]};
+const N = 6;
+const LS_KEY = "holiday-trivia-v1";
+
+function freshState() {
+  return {
+    names: Array.from({ length: N }, (_, i) => "Player " + (i + 1)),
+    phase: "setup",
+    mainIdx: 0,
+    tbIdx: 0,
+    marks: {
+      main: DATA.main.map(() => Array(N).fill(false)),
+      tb: DATA.tiebreakers.map(() => Array(N).fill(false))
+    }
+  };
+}
+
+function load() {
+  try {
+    const raw = localStorage.getItem(LS_KEY);
+    if (!raw) return null;
+    const s = JSON.parse(raw);
+    if (!s || !s.marks || !Array.isArray(s.names) || s.names.length !== N) return null;
+    return s;
+  } catch (e) { return null; }
+}
+
+let state = load() || freshState();
+
+function save() {
+  try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch (e) {}
+}
+
+function md(s) {
+  return s
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+    .replace(/\*(.+?)\*/g, "<em>$1</em>");
+}
+
+function sectionList(sec) { return sec === "main" ? DATA.main : DATA.tiebreakers; }
+function sectionMarks(sec) { return sec === "main" ? state.marks.main : state.marks.tb; }
+function sectionIdx(sec) { return sec === "main" ? state.mainIdx : state.tbIdx; }
+
+function scores() {
+  const out = Array(N).fill(0);
+  for (const sec of ["main", "tb"]) {
+    const marks = sectionMarks(sec);
+    for (let q = 0; q < marks.length; q++)
+      for (let p = 0; p < N; p++)
+        if (marks[q][p]) out[p]++;
+  }
+  return out;
+}
+
+function leaders() {
+  const sc = scores();
+  const max = Math.max.apply(null, sc);
+  const out = [];
+  for (let i = 0; i < N; i++) if (sc[i] === max) out.push(i);
+  return out;
+}
+
+function esc(s) {
+  return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+function scoreStrip() {
+  const sc = scores();
+  const lead = leaders();
+  let h = '<div class="scores">';
+  for (let i = 0; i < N; i++) {
+    h += '<div class="chip' + (lead.includes(i) ? " lead" : "") + '">'
+      + '<div class="s">' + sc[i] + '</div>'
+      + '<div class="n">' + esc(state.names[i]) + '</div></div>';
+  }
+  return h + "</div>";
+}
+
+function playerGrid(sec, idx) {
+  const marks = sectionMarks(sec)[idx];
+  let h = '<div class="players">';
+  for (let i = 0; i < N; i++) {
+    h += '<button class="pbtn' + (marks[i] ? " on" : "") + '" data-action="toggle" data-sec="' + sec + '" data-idx="' + idx + '" data-p="' + i + '">'
+      + '<span class="nm">' + esc(state.names[i]) + '</span><span class="ck"></span></button>';
+  }
+  return h + "</div>";
+}
+
+function standingsRows() {
+  const sc = scores();
+  const order = Array.from({ length: N }, (_, i) => i).sort((a, b) => sc[b] - sc[a] || state.names[a].localeCompare(state.names[b]));
+  const max = Math.max.apply(null, sc);
+  const maxQ = DATA.main.length + DATA.tiebreakers.length;
+  let h = '<div class="standings">';
+  order.forEach((p, r) => {
+    const w = maxQ > 0 ? Math.round((sc[p] / maxQ) * 100) : 0;
+    h += '<div class="row' + (sc[p] === max ? " lead" : "") + '">'
+      + '<span class="rk">' + (r + 1) + '</span>'
+      + '<span class="who">' + esc(state.names[p]) + '</span>'
+      + '<span class="bar"><i style="width:' + w + '%"></i></span>'
+      + '<span class="pts">' + sc[p] + '</span></div>';
+  });
+  return h + "</div>";
+}
+
+function render() {
+  const app = document.getElementById("app");
+  if (state.phase === "setup") return renderSetup(app);
+  if (state.phase === "final") return renderFinal(app);
+  if (state.phase === "totals") return renderTotals(app);
+  const sec = state.phase === "tie" ? "tb" : "main";
+  return renderQuestion(app, sec);
+}
+
+function renderSetup(app) {
+  let names = "";
+  for (let i = 0; i < N; i++) {
+    names += '<input data-name="' + i + '" maxlength="14" placeholder="Player ' + (i + 1) + '" value="' + esc(state.names[i]) + '" autocapitalize="words" autocomplete="off">';
+  }
+  app.innerHTML =
+    '<main style="padding-top:24px">' +
+      '<div class="panel">' +
+        '<h1>Holiday Trivia</h1>' +
+        '<div class="sub">Name your 6 contestants, then start. Tap a name at the bottom of each question to mark who got it right.</div>' +
+        '<div class="name-grid">' + names + '</div>' +
+        '<button class="big-btn" data-action="start">Start game</button>' +
+      '</div>' +
+    '</main>';
+}
+
+function renderQuestion(app, sec) {
+  const list = sectionList(sec);
+  const idx = sectionIdx(sec);
+  const q = list[idx];
+  const isTie = sec === "tb";
+  const label = isTie ? "Tie-breaker " + (idx + 1) + " / " + list.length : "Question " + (idx + 1) + " / " + list.length;
+  const last = idx === list.length - 1;
+  const nextLabel = isTie ? (last ? "Final scores" : "Next") : (last ? "Full scores" : "Next");
+  app.innerHTML =
+    '<header>' +
+      '<div class="q-label">' + label.replace(/ (\d+ \/ \d+)$/, ' <strong>$1</strong>') + '</div>' +
+      '<button class="icon-btn" data-action="new-game">New game</button>' +
+    '</header>' +
+    scoreStrip() +
+    '<main>' +
+      '<div class="q-card">' +
+        '<span class="q-num">#' + q.n + '</span>' +
+        '<div class="q-text">' + md(q.q) + '</div>' +
+        '<div class="q-answer"><span class="lbl">Answer</span><span class="a">' + md(q.a) + '</span></div>' +
+      '</div>' +
+    '</main>' +
+    '<footer>' +
+      '<div class="nav">' +
+        '<button data-action="prev">Prev</button>' +
+        '<button class="primary" data-action="next">' + nextLabel + '</button>' +
+      '</div>' +
+      playerGrid(sec, idx) +
+      '<p class="hint">Tap a contestant to mark the answer correct — tap again to undo. Scores update live.</p>' +
+    '</footer>';
+}
+
+function renderTotals(app) {
+  const sc = scores();
+  const lead = leaders();
+  const tied = lead.length > 1;
+  const names = lead.map(i => state.names[i]).join(" & ");
+  app.innerHTML =
+    '<header><div class="q-label">Full scores <strong>before tie-breakers</strong></div>' +
+    '<button class="icon-btn" data-action="new-game">New game</button></header>' +
+    scoreStrip() +
+    '<main>' +
+      (tied
+        ? '<div class="banner"><small>TIED AT THE TOP</small>' + esc(names) + ' — ' + sc[lead[0]] + ' pts</div>'
+        : '<div class="banner"><small>LEADING</small>' + esc(state.names[lead[0]]) + ' — ' + sc[lead[0]] + ' pts</div>') +
+      standingsRows() +
+      '<div class="tie-note">' + (tied ? "It's tied — you can still run the tie-breakers, or end here." : "Tie-breakers are optional from here.") + '</div>' +
+    '</main>' +
+    '<footer>' +
+      '<div class="nav">' +
+        '<button data-action="prev">Back to Q' + DATA.main.length + '</button>' +
+        '<button class="primary" data-action="tot-tb">Tie-breakers</button>' +
+      '</div>' +
+      '<button class="ghost-btn" data-action="tot-end">End game now</button>' +
+    '</footer>';
+}
+
+function renderFinal(app) {
+  const sc = scores();
+  const lead = leaders();
+  const tied = lead.length > 1;
+  const title = tied ? "It's a tie" : "Winner";
+  const names = lead.map(i => state.names[i]).join(" & ");
+  app.innerHTML =
+    '<header><div class="q-label">Final <strong>scores</strong></div>' +
+    '<button class="icon-btn" data-action="new-game">New game</button></header>' +
+    scoreStrip() +
+    '<main>' +
+      '<div class="banner"><small>' + title.toUpperCase() + '</small>' + esc(names) + ' — ' + sc[lead[0]] + ' pts</div>' +
+      standingsRows() +
+      '<button class="big-btn" data-action="new-game">Play again</button>' +
+    '</main>' +
+    '<footer></footer>';
+}
+
+/* actions */
+function doToggle(sec, idx, p) {
+  sectionMarks(sec)[idx][p] = !sectionMarks(sec)[idx][p];
+  save();
+  render();
+}
+function doNext() {
+  if (state.phase === "main") {
+    if (state.mainIdx < DATA.main.length - 1) state.mainIdx++;
+    else state.phase = "totals";
+  } else if (state.phase === "tie") {
+    if (state.tbIdx < DATA.tiebreakers.length - 1) state.tbIdx++;
+    else state.phase = "final";
+  }
+  save();
+  render();
+}
+function doPrev() {
+  if (state.phase === "main") {
+    if (state.mainIdx > 0) state.mainIdx--;
+  } else if (state.phase === "tie") {
+    if (state.tbIdx > 0) state.tbIdx--;
+    else state.phase = "totals";
+  } else if (state.phase === "totals") {
+    state.phase = "main";
+    state.mainIdx = DATA.main.length - 1;
+  }
+  save();
+  render();
+}
+function doStart() {
+  for (let i = 0; i < N; i++) {
+    const el = document.querySelector('input[data-name="' + i + '"]');
+    const v = el && el.value.trim();
+    state.names[i] = v || "Player " + (i + 1);
+  }
+  state.phase = "main";
+  state.mainIdx = 0;
+  state.tbIdx = 0;
+  state.marks = {
+    main: DATA.main.map(() => Array(N).fill(false)),
+    tb: DATA.tiebreakers.map(() => Array(N).fill(false))
+  };
+  save();
+  render();
+}
+function doNewGame() {
+  if (!load() && state.phase === "setup") return;
+  if (state.phase !== "setup" && !confirm("Start a new game? Current scores will be lost.")) return;
+  localStorage.removeItem(LS_KEY);
+  state = freshState();
+  render();
+}
+
+document.getElementById("app").addEventListener("click", function (ev) {
+  const btn = ev.target.closest("[data-action]");
+  if (!btn) return;
+  const a = btn.getAttribute("data-action");
+  if (a === "toggle") doToggle(btn.getAttribute("data-sec"), Number(btn.getAttribute("data-idx")), Number(btn.getAttribute("data-p")));
+  else if (a === "next") doNext();
+  else if (a === "prev") doPrev();
+  else if (a === "start") doStart();
+  else if (a === "tot-tb") { state.phase = "tie"; state.tbIdx = 0; save(); render(); }
+  else if (a === "tot-end") { state.phase = "final"; save(); render(); }
+  else if (a === "new-game") doNewGame();
+});
+
+render();
+</script>
+</body>
+</html>
