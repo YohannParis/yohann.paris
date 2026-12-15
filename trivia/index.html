@@ -3,29 +3,35 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0d1117">
+<meta name="theme-color" content="#f1e6cd">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Holiday Trivia</title>
 <style>
   :root {
-    --bg: #0d1117;
-    --card: #161c28;
-    --card-2: #1c2333;
-    --line: #2a3247;
-    --ink: #eef1f6;
-    --muted: #97a1b5;
-    --gold: #f2c14e;
-    --gold-ink: #201a08;
-    --green: #30d158;
-    --green-ink: #06220f;
+    --paper: #f1e6cd;
+    --paper-hi: #faf3e1;
+    --paper-lo: #e9dcc0;
+    --line: #d8c8a4;
+    --ink: #37291a;
+    --muted: #8b7a5c;
+    --red: #b23a2c;
+    --red-deep: #93291e;
+    --green: #2e6b46;
+    --green-deep: #1f4e31;
+    --cream: #fdf7ea;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { margin: 0; padding: 0; height: 100%; }
   body {
-    background: var(--bg);
+    background-color: var(--paper);
+    background-image:
+      radial-gradient(rgba(122, 90, 46, 0.055) 1px, transparent 1.2px),
+      radial-gradient(rgba(122, 90, 46, 0.035) 1px, transparent 1.2px);
+    background-size: 7px 7px, 11px 11px;
+    background-position: 0 0, 3px 5px;
     color: var(--ink);
-    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+    font-family: "Avenir Next", Avenir, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     touch-action: manipulation;
     overscroll-behavior: none;
   }
@@ -41,10 +47,10 @@
     justify-content: space-between;
     padding: 4px 16px 8px;
   }
-  .q-label { font-size: 15px; font-weight: 600; color: var(--muted); letter-spacing: .04em; text-transform: uppercase; }
-  .q-label strong { color: var(--ink); }
+  .q-label { font-size: 15px; font-weight: 700; color: var(--muted); letter-spacing: .04em; text-transform: uppercase; }
+  .q-label strong { color: var(--red); }
   .icon-btn {
-    background: none; border: 1px solid var(--line); color: var(--muted);
+    background: var(--paper-hi); border: 1px solid var(--line); color: var(--muted);
     border-radius: 999px; font-size: 12px; padding: 6px 10px; font-family: inherit;
   }
   .scores {
@@ -54,123 +60,140 @@
     padding: 0 12px 10px;
   }
   .chip {
-    background: var(--card);
+    background: var(--paper-hi);
     border: 1px solid var(--line);
     border-radius: 10px;
     text-align: center;
     padding: 6px 2px 5px;
     min-width: 0;
+    box-shadow: 0 1px 0 rgba(122, 90, 46, 0.12);
   }
-  .chip .s { font-size: 19px; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .chip .s { font-size: 19px; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; color: var(--ink); }
   .chip .n {
     font-size: 10px; color: var(--muted);
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     padding: 0 3px; margin-top: 2px;
   }
-  .chip.lead { border-color: var(--gold); }
-  .chip.lead .s { color: var(--gold); }
+  .chip.lead { border-color: var(--red); background: #f6e3d8; }
+  .chip.lead .s { color: var(--red); }
   main { flex: 1; overflow-y: auto; padding: 0 14px; -webkit-overflow-scrolling: touch; }
   .q-card {
-    background: var(--card);
+    background: var(--paper-hi);
     border: 1px solid var(--line);
     border-radius: 18px;
     padding: 18px 18px 16px;
     margin-bottom: 12px;
+    box-shadow: 0 6px 18px rgba(122, 90, 46, 0.10);
   }
   .q-num {
     display: inline-block;
-    background: var(--card-2);
-    border: 1px solid var(--line);
-    color: var(--gold);
+    background: var(--red);
+    border: 1px solid var(--red-deep);
+    color: var(--cream);
     font-weight: 700; font-size: 14px;
     border-radius: 999px; padding: 4px 12px; margin-bottom: 12px;
   }
-  .q-text { font-size: clamp(20px, 5.4vw, 24px); line-height: 1.35; font-weight: 600; }
+  .q-text { font-size: clamp(20px, 5.4vw, 24px); line-height: 1.35; font-weight: 600; font-family: "Avenir Next", Avenir, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
   .q-answer {
     margin-top: 18px;
-    background: var(--gold);
-    color: var(--gold-ink);
+    background: var(--green);
+    color: var(--cream);
+    border: 1px solid var(--green-deep);
     border-radius: 14px;
     padding: 12px 14px;
   }
-  .q-answer .lbl { font-size: 11px; font-weight: 800; letter-spacing: .12em; opacity: .65; display: block; margin-bottom: 4px; }
-  .q-answer .a { font-size: clamp(17px, 4.6vw, 20px); font-weight: 700; line-height: 1.3; }
+  .q-answer .lbl { font-size: 11px; font-weight: 800; letter-spacing: .12em; opacity: .75; display: block; margin-bottom: 4px; }
+  .q-answer .a { font-size: clamp(17px, 4.6vw, 20px); font-weight: 700; line-height: 1.3; font-family: "Avenir Next", Avenir, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
   footer {
     padding: 8px 12px max(14px, env(safe-area-inset-bottom));
-    background: linear-gradient(to top, var(--bg) 78%, transparent);
+    background: linear-gradient(to top, var(--paper) 78%, transparent);
   }
-  .nav { display: flex; gap: 8px; margin-bottom: 10px; }
+  .nav { display: flex; gap: 8px; margin-top: 10px; }
   .nav button {
-    flex: 1; min-height: 42px;
-    background: var(--card); color: var(--ink);
+    flex: 1; min-height: 46px;
+    background: var(--paper-hi); color: var(--ink);
     border: 1px solid var(--line); border-radius: 12px;
-    font-size: 15px; font-weight: 600; font-family: inherit;
+    font-size: 15px; font-weight: 700; font-family: inherit;
+    box-shadow: 0 1px 0 rgba(122, 90, 46, 0.12);
   }
-  .nav button.primary { background: var(--gold); border-color: var(--gold); color: var(--gold-ink); font-weight: 700; }
+  .nav button.primary { background: var(--red); border-color: var(--red-deep); color: var(--cream); }
   .players { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
   .pbtn {
     position: relative;
     min-height: 58px;
     border-radius: 14px;
     border: 1px solid var(--line);
-    background: var(--card-2);
+    background: var(--paper-hi);
     color: var(--ink);
     font-family: inherit;
     font-size: 14px; font-weight: 600;
-    padding: 8px 26px 8px 10px;
+    padding: 8px 32px 8px 10px;
     overflow: hidden;
+    box-shadow: 0 1px 0 rgba(122, 90, 46, 0.12);
   }
   .pbtn .nm { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .pbtn .ck {
     position: absolute; right: 9px; top: 50%;
-    width: 14px; height: 8px;
-    border-left: 3px solid var(--green-ink); border-bottom: 3px solid var(--green-ink);
-    transform: translateY(-70%) rotate(-45deg);
-    opacity: 0;
+    transform: translateY(-50%);
+    width: 20px; height: 20px;
+    border: 2px solid var(--line);
+    border-radius: 6px;
+    background: var(--paper-lo);
   }
-  .pbtn.on { background: var(--green); border-color: var(--green); color: var(--green-ink); }
-  .pbtn.on .ck { opacity: 1; }
+  .pbtn.on { background: var(--green); border-color: var(--green-deep); color: var(--cream); }
+  .pbtn.on .ck { background: var(--cream); border-color: var(--cream); }
+  .pbtn.on .ck::after {
+    content: "";
+    position: absolute; left: 5px; top: 1px;
+    width: 5px; height: 10px;
+    border-right: 2.5px solid var(--green);
+    border-bottom: 2.5px solid var(--green);
+    transform: rotate(45deg);
+  }
   .hint { text-align: center; color: var(--muted); font-size: 12px; margin: 8px 0 0; }
 
   /* setup + totals + final */
   .panel { display: flex; flex-direction: column; height: 100%; }
-  .panel h1 { font-size: 28px; margin: 8px 0 2px; }
+  .panel h1 { font-size: 28px; margin: 8px 0 2px; color: var(--red); }
   .panel .sub { color: var(--muted); font-size: 14px; margin-bottom: 18px; }
   .name-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .name-grid input {
     width: 100%; min-height: 52px;
-    background: var(--card); color: var(--ink);
+    background: var(--paper-hi); color: var(--ink);
     border: 1px solid var(--line); border-radius: 12px;
     font-size: 16px; font-family: inherit; font-weight: 600;
     padding: 0 14px;
   }
   .big-btn {
     width: 100%; min-height: 56px; margin-top: 18px;
-    background: var(--gold); color: var(--gold-ink);
-    border: none; border-radius: 14px;
+    background: var(--red); color: var(--cream);
+    border: 1px solid var(--red-deep); border-radius: 14px;
     font-size: 18px; font-weight: 800; font-family: inherit;
+    box-shadow: 0 2px 0 rgba(122, 90, 46, 0.18);
   }
   .ghost-btn {
     width: 100%; min-height: 48px; margin-top: 10px;
-    background: none; color: var(--muted);
+    background: var(--paper-hi); color: var(--muted);
     border: 1px solid var(--line); border-radius: 14px;
     font-size: 15px; font-weight: 600; font-family: inherit;
   }
   .standings { display: flex; flex-direction: column; gap: 8px; margin: 14px 0; }
   .row {
     display: flex; align-items: center; gap: 12px;
-    background: var(--card); border: 1px solid var(--line);
+    background: var(--paper-hi); border: 1px solid var(--line);
     border-radius: 12px; padding: 10px 14px;
+    box-shadow: 0 1px 0 rgba(122, 90, 46, 0.12);
   }
   .row .rk { width: 26px; color: var(--muted); font-weight: 700; font-size: 14px; }
   .row .who { flex: 1; min-width: 0; font-weight: 600; font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .row .bar { height: 8px; border-radius: 4px; background: var(--card-2); flex: 2; overflow: hidden; }
-  .row .bar i { display: block; height: 100%; background: var(--gold); border-radius: 4px; }
+  .row .bar { height: 8px; border-radius: 4px; background: var(--paper-lo); flex: 2; overflow: hidden; }
+  .row .bar i { display: block; height: 100%; background: var(--green); border-radius: 4px; }
   .row .pts { font-weight: 800; font-size: 18px; font-variant-numeric: tabular-nums; min-width: 30px; text-align: right; }
-  .row.lead { border-color: var(--gold); }
-  .row.lead .pts { color: var(--gold); }
+  .row.lead { border-color: var(--red); background: #f6e3d8; }
+  .row.lead .pts { color: var(--red); }
   .banner {
-    background: var(--gold); color: var(--gold-ink);
+    background: var(--red); color: var(--cream);
+    border: 1px solid var(--red-deep);
     border-radius: 16px; padding: 16px;
     font-size: 22px; font-weight: 800; text-align: center;
     margin: 10px 0 4px;
@@ -341,12 +364,12 @@ function renderQuestion(app, sec) {
       '</div>' +
     '</main>' +
     '<footer>' +
+      playerGrid(sec, idx) +
+      '<p class="hint">Tap a contestant to mark the answer correct — tap again to undo. Scores update live.</p>' +
       '<div class="nav">' +
         '<button data-action="prev">Prev</button>' +
         '<button class="primary" data-action="next">' + nextLabel + '</button>' +
       '</div>' +
-      playerGrid(sec, idx) +
-      '<p class="hint">Tap a contestant to mark the answer correct — tap again to undo. Scores update live.</p>' +
     '</footer>';
 }
 
